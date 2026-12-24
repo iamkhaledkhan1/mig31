@@ -1,0 +1,31 @@
+{
+  "comments": {
+    "fields": {
+      "body": {
+        "field_type": "text"
+      },
+      "rating": {
+        "field_type": "number"
+      },
+      "user_id": {
+        "field_type": "text"
+      },
+      "note": {
+        "field_type": "text"
+      }
+    }
+  },
+  "posts": {
+    "fields": {
+      "title": {
+        "field_type": "text"
+      },
+      "content": {
+        "field_type": "textarea"
+      },
+      "user_id": {
+        "field_type": "text"
+      }
+    }
+  }
+}
