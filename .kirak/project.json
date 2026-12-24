@@ -1,0 +1,9 @@
+{
+  "project_id": "01a2a7aa-d549-71c3-85ea-4bb3915a26f1",
+  "instances": {
+    "01a2a7aa-d553-76fa-8a80-85928b0f8fe0": {
+      "name": "mig31",
+      "type": "edge"
+    }
+  }
+}
