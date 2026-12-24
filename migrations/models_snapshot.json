@@ -1,0 +1,1069 @@
+{
+  "auth_codes": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "fields": {
+        "otp_hash": {
+          "read": [],
+          "write": [
+            "system"
+          ]
+        }
+      },
+      "update": [
+        {
+          "role": "system"
+        }
+      ],
+      "upsert": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "destination",
+          "purpose"
+        ]
+      },
+      {
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "internal": true,
+    "schema": {
+      "attempts": {
+        "default": 0,
+        "description": "Codes tried against this one",
+        "required": true,
+        "type": "integer"
+      },
+      "channel": {
+        "description": "How the code was sent: sms or email",
+        "max_length": 16,
+        "required": true,
+        "type": "string"
+      },
+      "destination": {
+        "description": "Where it was sent: an E.164 phone number, or a lower-case email address",
+        "required": true,
+        "type": "string"
+      },
+      "expires_at": {
+        "required": true,
+        "type": "datetime"
+      },
+      "otp_hash": {
+        "required": true,
+        "type": "string"
+      },
+      "purpose": {
+        "description": "What the code is for: sign_in, link_phone, verify_email, step_up, or the app's own app:<name>",
+        "max_length": 64,
+        "required": true,
+        "type": "string"
+      },
+      "used_at": {
+        "type": "datetime"
+      },
+      "user_id": {
+        "description": "The account the code belongs to; empty for a sign-in code",
+        "type": "uuid"
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_codes"
+  },
+  "auth_mfa": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "fields": {
+        "totp_secret": {
+          "read": [],
+          "write": [
+            "system"
+          ]
+        }
+      },
+      "update": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "internal": true,
+    "schema": {
+      "confirmed_at": {
+        "description": "When its first code was accepted; until then it does not sign in",
+        "type": "datetime"
+      },
+      "key_id": {
+        "description": "The keyring key id that encrypted totp_secret (kirak/core/crypto.py)",
+        "max_length": 8,
+        "type": "string"
+      },
+      "last_used_at": {
+        "type": "datetime"
+      },
+      "last_used_step": {
+        "default": 0,
+        "description": "The last TOTP time step accepted, so no code is accepted twice",
+        "required": true,
+        "type": "integer"
+      },
+      "name": {
+        "default": "Authenticator",
+        "description": "The user's label for the authenticator, such as the phone it is on",
+        "max_length": 64,
+        "required": true,
+        "type": "string"
+      },
+      "totp_secret": {
+        "type": "text"
+      },
+      "user_id": {
+        "required": true,
+        "type": "uuid"
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_mfa"
+  },
+  "auth_mfa_backup_codes": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "fields": {
+        "codes": {
+          "read": [],
+          "write": [
+            "system"
+          ]
+        }
+      },
+      "update": [
+        {
+          "role": "system"
+        }
+      ],
+      "upsert": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "internal": true,
+    "schema": {
+      "codes": {
+        "description": "JSON array of the SHA-256 hashes of the unused codes",
+        "required": true,
+        "type": "text"
+      },
+      "user_id": {
+        "required": true,
+        "type": "uuid",
+        "unique": true
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_mfa_backup_codes"
+  },
+  "auth_oauth_clients": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "update": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "registered_by",
+          "last_used_at"
+        ]
+      }
+    ],
+    "internal": true,
+    "schema": {
+      "last_used_at": {
+        "description": "When it last got tokens; a client that registered itself and never did is deleted after 30 days",
+        "type": "datetime"
+      },
+      "name": {
+        "description": "The client's own name for itself; not verified for a client that registered itself",
+        "max_length": 100,
+        "required": true,
+        "type": "string"
+      },
+      "redirect_uris": {
+        "required": true,
+        "type": "json"
+      },
+      "registered_by": {
+        "enum": [
+          "self",
+          "admin"
+        ],
+        "required": true,
+        "type": "string"
+      },
+      "uri": {
+        "max_length": 500,
+        "type": "string"
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_oauth_clients"
+  },
+  "auth_oauth_grants": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "update": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "internal": true,
+    "schema": {
+      "client_id": {
+        "description": "An auth_oauth_clients id, or the URL of the client's metadata document",
+        "max_length": 500,
+        "required": true,
+        "type": "string"
+      },
+      "client_name": {
+        "max_length": 100,
+        "required": true,
+        "type": "string"
+      },
+      "client_uri": {
+        "max_length": 500,
+        "type": "string"
+      },
+      "family_id": {
+        "description": "The family_id of its refresh tokens in auth_tokens",
+        "max_length": 36,
+        "required": true,
+        "type": "string",
+        "unique": true
+      },
+      "last_used_at": {
+        "description": "When the client last got tokens",
+        "type": "datetime"
+      },
+      "scope": {
+        "required": true,
+        "type": "string"
+      },
+      "server": {
+        "description": "The MCP server it opens",
+        "required": true,
+        "type": "string"
+      },
+      "user_id": {
+        "required": true,
+        "type": "uuid"
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_oauth_grants"
+  },
+  "auth_social": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "update": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "columns": [
+          "provider",
+          "uid"
+        ],
+        "unique": true
+      }
+    ],
+    "internal": true,
+    "schema": {
+      "extra_data": {
+        "type": "text"
+      },
+      "key_id": {
+        "description": "The keyring key id that encrypted extra_data (kirak/core/crypto.py)",
+        "max_length": 8,
+        "type": "string"
+      },
+      "provider": {
+        "required": true,
+        "type": "string"
+      },
+      "uid": {
+        "required": true,
+        "type": "string"
+      },
+      "user_id": {
+        "required": true,
+        "type": "uuid"
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_social"
+  },
+  "auth_token_blacklist": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "fields": {
+        "jti": {
+          "read": [],
+          "write": [
+            "system"
+          ]
+        }
+      }
+    },
+    "id_type": "integer",
+    "internal": true,
+    "schema": {
+      "expires_at": {
+        "required": true,
+        "type": "datetime"
+      },
+      "jti": {
+        "max_length": 255,
+        "required": true,
+        "type": "string",
+        "unique": true
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_token_blacklist"
+  },
+  "auth_tokens": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        }
+      ],
+      "fields": {
+        "token_hash": {
+          "read": [],
+          "write": [
+            "system"
+          ]
+        }
+      },
+      "update": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "columns": [
+          "family_id"
+        ]
+      }
+    ],
+    "internal": true,
+    "schema": {
+      "expires_at": {
+        "type": "datetime"
+      },
+      "family_id": {
+        "type": "string"
+      },
+      "ip_address": {
+        "type": "string"
+      },
+      "key_prefix": {
+        "type": "string"
+      },
+      "last_used_at": {
+        "type": "datetime"
+      },
+      "name": {
+        "type": "string"
+      },
+      "rotated_at": {
+        "type": "datetime"
+      },
+      "scopes": {
+        "type": "json"
+      },
+      "token_hash": {
+        "required": true,
+        "type": "string",
+        "unique": true
+      },
+      "token_type": {
+        "default": "refresh",
+        "enum": [
+          "refresh",
+          "access",
+          "password_reset",
+          "api_key",
+          "oauth_refresh"
+        ],
+        "required": true,
+        "type": "string"
+      },
+      "user_agent": {
+        "type": "string"
+      },
+      "user_id": {
+        "required": true,
+        "type": "uuid"
+      }
+    },
+    "soft_delete": false,
+    "table": "auth_tokens"
+  },
+  "comments": {
+    "access": {
+      "count": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "create": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "delete": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "admin"
+        }
+      ],
+      "exists": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "fetch": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "restore": [
+        {
+          "role": "admin"
+        }
+      ],
+      "search": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "update": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "schema": {
+      "body": {
+        "required": true,
+        "type": "string"
+      },
+      "rating": {
+        "type": "integer"
+      },
+      "user_id": {
+        "required": true,
+        "type": "uuid"
+      }
+    },
+    "soft_delete": true,
+    "table": "comments"
+  },
+  "kirak_rate_limits": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "system"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "system"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "search": [
+        {
+          "role": "admin"
+        },
+        {
+          "role": "system"
+        }
+      ],
+      "update": [
+        {
+          "role": "system"
+        }
+      ]
+    },
+    "id_type": "integer",
+    "internal": true,
+    "schema": {
+      "count": {
+        "default": 1,
+        "required": true,
+        "type": "integer"
+      },
+      "key": {
+        "max_length": 255,
+        "required": true,
+        "type": "string",
+        "unique": true
+      },
+      "window_start": {
+        "required": true,
+        "type": "datetime"
+      }
+    },
+    "soft_delete": false,
+    "table": "kirak_rate_limits"
+  },
+  "posts": {
+    "access": {
+      "count": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "create": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "delete": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "admin"
+        }
+      ],
+      "exists": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "fetch": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "restore": [
+        {
+          "role": "admin"
+        }
+      ],
+      "search": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ],
+      "update": [
+        {
+          "condition": "user_id = {user_id}",
+          "role": "user"
+        },
+        {
+          "role": "admin"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "schema": {
+      "content": {
+        "type": "text"
+      },
+      "title": {
+        "required": true,
+        "type": "string"
+      },
+      "user_id": {
+        "required": true,
+        "type": "uuid"
+      }
+    },
+    "soft_delete": true,
+    "table": "posts"
+  },
+  "users": {
+    "access": {
+      "create": [
+        {
+          "role": "system"
+        },
+        {
+          "role": "guest"
+        }
+      ],
+      "delete": [
+        {
+          "role": "admin"
+        },
+        {
+          "role": "system"
+        }
+      ],
+      "destroy": [
+        {
+          "role": "admin"
+        },
+        {
+          "role": "system"
+        }
+      ],
+      "exists": [
+        {
+          "role": "system"
+        },
+        {
+          "role": "guest"
+        }
+      ],
+      "fetch": [
+        {
+          "role": "admin"
+        },
+        {
+          "role": "system"
+        },
+        {
+          "role": "agent"
+        },
+        {
+          "condition": "id = {user_id}",
+          "role": "*"
+        }
+      ],
+      "fields": {
+        "closed_at": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "system"
+          ]
+        },
+        "closed_by": {
+          "read": [
+            "admin",
+            "system"
+          ],
+          "write": [
+            "system"
+          ]
+        },
+        "device_token": {
+          "read": [
+            "admin",
+            "system"
+          ],
+          "write": [
+            "system",
+            "user"
+          ]
+        },
+        "email": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "admin",
+            "system"
+          ],
+          "write_error": "The email cannot be changed here. Use POST /auth/email/change, which sends a verification link to the new address; the email changes when the link is opened."
+        },
+        "is_active": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "admin",
+            "system"
+          ]
+        },
+        "is_verified": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "admin",
+            "system"
+          ]
+        },
+        "last_login_at": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "system"
+          ]
+        },
+        "password": {
+          "read": [],
+          "write": [
+            "system"
+          ]
+        },
+        "phone_number": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "admin",
+            "system"
+          ],
+          "write_error": "The phone number cannot be changed here. Use POST /auth/phone/request and /auth/phone/verify, which text a code to the new number."
+        },
+        "purge_at": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "system"
+          ]
+        },
+        "role": {
+          "read": [
+            "*"
+          ],
+          "write": [
+            "admin",
+            "system"
+          ]
+        }
+      },
+      "search": [
+        {
+          "role": "admin"
+        },
+        {
+          "role": "system"
+        }
+      ],
+      "update": [
+        {
+          "role": "admin"
+        },
+        {
+          "role": "system"
+        },
+        {
+          "condition": "id = {user_id}",
+          "role": "*"
+        }
+      ]
+    },
+    "id_type": "uuid7",
+    "indexes": [
+      {
+        "columns": [
+          "purge_at"
+        ]
+      }
+    ],
+    "internal": true,
+    "schema": {
+      "closed_at": {
+        "description": "When the account was closed; it cannot sign in",
+        "type": "datetime"
+      },
+      "closed_by": {
+        "description": "Who closed the account: the user's own id when they closed it themselves (they may reopen it), else the admin's id or system",
+        "max_length": 64,
+        "type": "string"
+      },
+      "device_token": {
+        "type": "string"
+      },
+      "email": {
+        "searchable": true,
+        "type": "string",
+        "unique": true
+      },
+      "first_name": {
+        "searchable": true,
+        "type": "string"
+      },
+      "is_active": {
+        "default": true,
+        "required": true,
+        "type": "boolean"
+      },
+      "is_verified": {
+        "default": false,
+        "required": true,
+        "type": "boolean"
+      },
+      "last_login_at": {
+        "type": "datetime"
+      },
+      "last_name": {
+        "searchable": true,
+        "type": "string"
+      },
+      "password": {
+        "type": "string"
+      },
+      "phone_number": {
+        "type": "string",
+        "unique": true
+      },
+      "purge_at": {
+        "description": "When a closed account's data is deleted (auth.account_close_window)",
+        "type": "datetime"
+      },
+      "role": {
+        "default": "user",
+        "description": "A role: user, admin, agent, or one of the app's own (lowercase letters, digits and _); never system or guest",
+        "max_length": 50,
+        "pattern": "^(?!(?:system|guest)$)[a-z][a-z0-9_]*$",
+        "required": true,
+        "type": "string"
+      }
+    },
+    "soft_delete": true,
+    "table": "users"
+  }
+}

@@ -1,0 +1,19 @@
+.env
+kirak.local.json
+.kirak/*.tmp
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+/var/
+/logs/
+*.db
+*.db-wal
+*.db-shm
+
+# Kirak deployment state and credentials
+.kirak/deploy.json
