@@ -20,6 +20,9 @@
     "user_id": {
       "type": "uuid",
       "required": true
+    },
+    "note": {
+      "type": "text"
     }
   },
   "access": {
