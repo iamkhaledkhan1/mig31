@@ -1,0 +1,15 @@
+-- Kirak Migration: 20261224112151_auto
+-- Generated: 2026-12-24T11:21:51Z
+-- + NEW FIELD: comments.note
+
+-- BEGIN:MYSQL
+ALTER TABLE `comments` ADD COLUMN `note` VARCHAR(255);
+-- END:MYSQL
+
+-- BEGIN:POSTGRESQL
+ALTER TABLE "comments" ADD COLUMN "note" VARCHAR(255);
+-- END:POSTGRESQL
+
+-- BEGIN:SQLITE
+ALTER TABLE "comments" ADD COLUMN "note" VARCHAR(255);
+-- END:SQLITE
